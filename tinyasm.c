@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "parser.h"
 
 int main(int argc, char *argv[])
@@ -9,6 +10,8 @@ int main(int argc, char *argv[])
 
 	for (int i = 0; i < 3; i++) {
 		parse_entry *ent = parse(stdin);
+		if (!ent)
+			break;
 		switch(ent->_type) {
 			case DIRECTIVE:
 				puts("type: directive");
@@ -23,7 +26,9 @@ int main(int argc, char *argv[])
 		if (ent->name)
 			printf("name: %s\n", ent->name);
 		if (ent->arg)
-			printf("name: %s\n", ent->arg);
+			printf("arg: %s\n", ent->arg);
+		if (!strcmp(ent->name, ".quit"))
+			break;
 		free_parse_entry(ent);
 	}
 	return 0;
