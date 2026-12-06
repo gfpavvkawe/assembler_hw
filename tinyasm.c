@@ -8,11 +8,11 @@ int main(int argc, char *argv[])
 	FILE *src = NULL;
 	FILE *dst = NULL;
 
+	parse_entry ent;
 	for (int i = 0; i < 3; i++) {
-		parse_entry *ent = parse(stdin);
-		if (!ent)
+		if (parse(stdin, &ent) < 0)
 			break;
-		switch(ent->_type) {
+		switch(ent._type) {
 			case DIRECTIVE:
 				puts("type: directive");
 				break;
@@ -23,13 +23,13 @@ int main(int argc, char *argv[])
 				puts("type: instruction");
 				break;
 		}
-		if (ent->name)
-			printf("name: %s\n", ent->name);
-		if (ent->arg)
-			printf("arg: %s\n", ent->arg);
-		if (!strcmp(ent->name, ".quit"))
+		if (ent.name)
+			printf("name: %s\n", ent.name);
+		if (!strcmp(ent.name, "quit"))
 			break;
-		free_parse_entry(ent);
+		for (int i = 0; i < ent.argc; i++)
+			printf("argv[%d] = \"%s\"\n", i, ent.argv[i]);
+		free_parse_entry(&ent);
 	}
 	return 0;
 
