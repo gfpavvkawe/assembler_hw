@@ -13,52 +13,25 @@ int main(int argc, char *argv[])
 	assembler *as = asm_new();
 
 	parse_entry *parse_lst = parse(stdin);
-	/*
-	parse_entry *parse_lst = dlist_new(0, sizeof(parse_entry));
-	for (;;) {
-		parse_entry *ent = dlist_add1(&parse_lst);
-		if (parse_ent(stdin, ent) < 0) {
-			dlist_pop_ref(&parse_lst, NULL);
-			break;
-		}
-		switch(ent->_type) {
-			case DIRECTIVE:
-				puts("type: directive");
-				break;
-			case LABEL:
-				puts("type: label");
-				break;
-			case INSTRUCTION:
-				puts("type: instruction");
-				break;
-		}
-		if (ent->name)
-			printf("name: %s\n", ent->name);
-		if (!strcmp(ent->name, "quit"))
-			break;
-		for (int i = 0; i < ent->argc; i++)
-			printf("argv[%d] = \"%s\"\n", i, ent->argv[i]);
-	}
-	*/
 	asm_assemble(as, parse_lst);
 
 	size_t n_parse_lst = dlist_len(parse_lst);
 	size_t n_sections = dlist_len(as->sections);
 
-	puts("sections:");
+	puts("== sections ===");
 	for (int i = 0; i < n_sections; i++)
-		printf(".%s\tstart: %u, loc: %u\n", as->sections[i].name, as->sections[i].start, as->sections[i].loc);
+		printf(".%s\tstart: 0x%08x, loc: %u\n", as->sections[i].name, as->sections[i].start, as->sections[i].loc);
 
-	puts("constants:");
+	puts("== constants ==");
 	size_t n_constants = dlist_len(as->constants);
 	for (int i = 0; i < n_constants; i++) {
 		printf("%s: %d\n", as->constants[i].name, as->constants[i].value);
 	}
 
-	puts("symbols:");
+	puts("=== symbols ===");
 	size_t n_symbols = dlist_len(as->symbols);
 	for (int i = 0; i < n_symbols; i++) {
-		printf("sym: %s, sect: %s, loc: %u, global: %s\n",
+		printf("%s\tsect: %s, loc: %u, global: %s\n",
 			as->symbols[i].name,
 			as->symbols[i].section->name,
 		 	as->symbols[i].loc,
