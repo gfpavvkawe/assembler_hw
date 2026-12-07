@@ -95,6 +95,24 @@ int _dlist_push_back_ref(void **p, void *item)
 	return 0;
 }
 
+int _dlist_pop_ref(void **p, void *item)
+{
+	struct dlist_hdr *hdr;
+	if (!p || !*p)
+		return -1;
+	hdr = (struct dlist_hdr *)*p - 1;
+
+	if (hdr->used == 0)
+		return -1;
+
+	if (item) {
+		void *t = (char *)(*p) + hdr->elm_size * (hdr->used - 1);
+		memcpy(item, t, hdr->elm_size);
+	}
+
+	return _dlist_resize(p, hdr->used - 1);
+}
+
 size_t dlist_len(void *p)
 {
 	struct dlist_hdr *hdr = (struct dlist_hdr *)p - 1;

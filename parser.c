@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "parser.h"
+#include "dlist.h"
 
 #define BUFSIZE 4096
 
@@ -20,7 +21,24 @@
 		consume((S), !(C)); /* 나머지는 무시 */ \
 	} while(0)
 
-int parse(FILE *stream, parse_entry *ent)
+parse_entry *parse(FILE *stream)
+{
+	parse_entry *parse_lst = dlist_new(0, sizeof(parse_entry));
+	if (!parse_lst)
+		return NULL;
+
+	for (;;) {
+		parse_entry *ent = dlist_add1(&parse_lst);
+		if (parse_ent(stream, ent) < 0) {
+			dlist_pop_ref(&parse_lst, NULL);
+			break;
+		}
+	}
+
+	return parse_lst;
+}
+
+int parse_ent(FILE *stream, parse_entry *ent)
 {
 	//static parse_entry ent;
 
@@ -35,7 +53,7 @@ int parse(FILE *stream, parse_entry *ent)
 	// 주석
 	if (c == '#') {
 		consume(stream, c != '\n');
-		return parse(stream, ent);
+		return parse_ent(stream, ent);
 	}
 
 	if (c == '.') {

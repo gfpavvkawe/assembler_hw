@@ -33,7 +33,11 @@ typedef struct assembler {
 
 extern assembler *asm_new();
 extern void asm_del(assembler *as);
+extern int asm_assemble(assembler *as, parse_entry *parse_lst);
 extern int asm_pass1(assembler *as, parse_entry *input);
 extern int asm_pass2(assembler *as, parse_entry *input);
+
+extern struct symbol *sym_lookup(assembler *as, const char *name);
+extern struct constant *const_lookup(assembler *as, const char *name);
 
 #endif // __ASM_H

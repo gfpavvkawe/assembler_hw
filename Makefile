@@ -1,4 +1,4 @@
-SRCS = tinyasm.c parser.c ins.c dlist.c
+SRCS = tinyasm.c parser.c ins.c dlist.c asm.c regmap.c dir.c
 OBJS = $(SRCS:.c=.o)
 CC = gcc
 
